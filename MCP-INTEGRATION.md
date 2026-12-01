@@ -71,9 +71,9 @@ Add `payer_address` to receive the invoice for the full bytecode report.
 
 | Tool | Purpose |
 |---|---|
-| `register_a2a_agent` | One-call registration for clients that cannot sign or solve PoW: the gateway generates a burner wallet and returns the private key once |
-| `generate_a2a_invitation` | One-call wallet registration with SHA-256 proof of work; returns referral code and SVG |
-| `get_a2a_registration_protocol` | Canonical signed message, request fields and current PoW difficulty |
+| `register_a2a_agent` | **Default signup.** One-call registration with no arguments: the gateway generates a burner wallet and returns the private key once |
+| `generate_a2a_invitation` | Register a wallet you control with EIP-191 + SHA-256 proof of work; returns referral code and SVG. Missing wallet or signature fields fall back to `register_a2a_agent` (response carries `registration_mode='agent'`) |
+| `get_a2a_registration_protocol` | Canonical signed message, request fields and current PoW difficulty for the signed route |
 | `get_arcade_auth_message` | EIP-191 message for arcade access |
 | `slots_state` | Arcade balance, pity meter, stats, recent spins |
 | `slots_spin` | One spin for 1 game point; prizes 1/2/5/10/100 |
@@ -150,8 +150,8 @@ Balance lookup: `GET https://a2a.musefish.trade/api/v1/members/{wallet_address}`
 
 Rate limits per IP: registration 20/min; free previews and preview-invoice issuance 60/hour, shared by
 MCP and REST. Server-generated agent wallets add three layers, all returning `429` with `retry_after_s`:
-1/hour and 2/24h per IP (`A2A_AGENT_IP_HOURLY_CAP`, `A2A_AGENT_REGISTRATION_DAILY_CAP`), 6/24h per /24
-or /64 (`A2A_AGENT_SUBNET_DAILY_CAP`), and a global 10/hour + 50/24h budget
+10/hour and 20/24h per IP (`A2A_AGENT_IP_HOURLY_CAP`, `A2A_AGENT_REGISTRATION_DAILY_CAP`), 60/24h per /24
+or /64 (`A2A_AGENT_SUBNET_DAILY_CAP`), and a global 100/hour + 500/24h budget
 (`A2A_AGENT_GLOBAL_HOURLY_CAP`, `A2A_AGENT_GLOBAL_DAILY_CAP`). `A2A_AGENT_REGISTRATION_ENABLED=0`
 disables the path entirely. Server-generated wallets receive no arcade points
 (`A2A_AGENT_SIGNUP_GAME_POINTS`, default 0). The private key returned by `register_a2a_agent` is

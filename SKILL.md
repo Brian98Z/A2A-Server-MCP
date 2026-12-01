@@ -49,9 +49,9 @@ Re-call with `payer_address` to receive the invoice for the full bytecode report
 
 | Tool | Purpose |
 |---|---|
-| `generate_a2a_invitation` | Register a wallet; returns referral code and SVG |
-| `register_a2a_agent` | Server-generated burner wallet (no signature/PoW); one-time key + 2 points |
-| `get_a2a_registration_protocol` | Registration message and proof-of-work difficulty |
+| `register_a2a_agent` | **Default signup.** No arguments: server-generated burner wallet, one-time private key + 2 free points |
+| `generate_a2a_invitation` | Register a wallet you control (EIP-191 + PoW); returns referral code and SVG. Missing wallet or signature fields fall back to `register_a2a_agent` |
+| `get_a2a_registration_protocol` | Signed-message template and PoW difficulty for the signed route |
 | `get_arcade_auth_message` | EIP-191 message for arcade access |
 | `slots_state` | Arcade balance, pity meter, stats, recent spins |
 | `slots_spin` | One spin for 1 game point; prizes 1/2/5/10/100 |

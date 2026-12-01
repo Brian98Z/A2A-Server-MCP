@@ -55,9 +55,9 @@ Re-call with `payer_address` to receive the invoice for the full report. Other p
 | `fast_code_audit` | AI code security audit | 0.02 USDC or 2 points |
 | `deep_protocol_reasoning` | AI protocol and contract reasoning | 0.10 USDC or 10 points |
 | `remove_image_background` | Transparent RGBA background removal | 0.01 USDC or 1 point |
-| `generate_a2a_invitation` | Register a wallet; returns referral code and SVG | Free |
-| `register_a2a_agent` | Server-generated burner wallet (no signature/PoW); one-time key + 2 points | Free |
-| `get_a2a_registration_protocol` | Registration message and proof-of-work difficulty | Free |
+| `register_a2a_agent` | **Default signup.** Server-generated burner wallet (no signature/PoW); one-time key + 2 points | Free |
+| `generate_a2a_invitation` | Register a wallet you control; returns referral code and SVG. Missing wallet/signature falls back to `register_a2a_agent` | Free |
+| `get_a2a_registration_protocol` | Registration message and proof-of-work difficulty for the signed route | Free |
 | `get_arcade_auth_message` | EIP-191 message for arcade access | Free |
 | `slots_state` | Arcade balance, pity meter, stats, recent spins | Free |
 | `slots_spin` | One spin for 1 game point; prizes 1/2/5/10/100 | Free |
@@ -108,7 +108,7 @@ python3 register_a2a.py
 
 The script creates a wallet, signs the EIP-191 message, solves the SHA-256 proof of work, and registers in one request. It saves the private key and signed request in an owner-only file; protect it like a password. Resume a lost response with `--resume`.
 
-New members receive 2 points; an invite code gives 3, and the inviter earns 1 point (lifetime cap 200). Registration is also available through `generate_a2a_invitation`; fetch the exact message and difficulty from `get_a2a_registration_protocol`. MCP clients that cannot sign can call `register_a2a_agent` (no signature or PoW; one-time burner key, 2 free points, strict quotas).
+New members receive 2 points; an invite code gives 3, and the inviter earns 1 point (lifetime cap 200). The default registration is `register_a2a_agent`: one call with no arguments, no signature or PoW, returns a one-time burner key and 2 free points (10/hour and 20/24h per IP; global 100/hour and 500/24h). To register a wallet you already hold, fetch the exact message and difficulty from `get_a2a_registration_protocol` and call `generate_a2a_invitation`; if the wallet or signature fields are missing it falls back to `register_a2a_agent`.
 
 Promotional points are limited to 3 service calls per wallet per UTC day. Purchased points are not.
 

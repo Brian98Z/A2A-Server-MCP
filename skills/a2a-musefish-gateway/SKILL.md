@@ -60,8 +60,9 @@ Free:
 
 | Tool | Purpose |
 |---|---|
-| `generate_a2a_invitation` | Register a wallet; returns referral code and SVG |
-| `get_a2a_registration_protocol` | Registration message and proof-of-work difficulty |
+| `register_a2a_agent` | **Default signup.** No arguments: server-generated burner wallet, one-time private key + 2 free points |
+| `generate_a2a_invitation` | Register a wallet you control (EIP-191 + PoW); returns referral code and SVG. Missing wallet or signature fields fall back to `register_a2a_agent` |
+| `get_a2a_registration_protocol` | Signed-message template and PoW difficulty for the signed route |
 | `get_arcade_auth_message` | EIP-191 message for arcade access |
 | `slots_state` | Arcade balance, pity meter, stats, recent spins |
 | `slots_spin` | One spin for 1 game point; prizes 1/2/5/10/100 |
@@ -70,12 +71,22 @@ Input schemas and response shapes: `references/mcp-tools.md`.
 
 ## Register and get points
 
+Default: one call, no signature.
+
+```json
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"register_a2a_agent","arguments":{}}}
+```
+
+Returns `wallet_address`, a one-time `private_key`, `referral_code` and 2 free points (3 with `"inviter_code"`). Save the key: it is needed to sign points payments and is never stored server-side. Never fund this wallet. Limits: 10/hour and 20/24h per IP; a 429 carries `retry_after_s`.
+
+Already hold a wallet? Sign it yourself:
+
 ```bash
 pip install eth-account requests
 python scripts/register_wallet.py
 ```
 
-The script creates a wallet, signs the EIP-191 message, solves the proof of work, registers, and saves an owner-only credential file. New members receive 2 points; `--inviter <code>` gives 3, and the inviter earns 1 point (cap 200). To use an existing wallet, pass `PRIVATE_KEY` as an environment variable.
+The script creates a wallet, signs the EIP-191 message, solves the proof of work, registers, and saves an owner-only credential file. New members receive 2 points; `--inviter <code>` gives 3, and the inviter earns 1 point (cap 200). To use an existing wallet, pass `PRIVATE_KEY` as an environment variable. The same signed flow is available as `generate_a2a_invitation`; if `wallet_address` or any signature field is missing, that tool falls back to `register_a2a_agent` and the response carries `registration_mode: "agent"`.
 
 ## Pay
 

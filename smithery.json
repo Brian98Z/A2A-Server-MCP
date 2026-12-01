@@ -270,8 +270,31 @@
       }
     },
     {
+      "name": "register_a2a_agent",
+      "description": "Default signup. Create and register a fresh agent wallet in one call with no arguments, for any MCP client. The gateway generates a burner wallet and returns wallet_address, a one-time private_key, referral_code and 2 free points (3 with an inviter code). No EIP-191 signature or proof of work is needed. Save the key only if you will sign points payments later, and never fund the burner wallet. Limits: 10/hour and 20/24h per IP, 60/24h per /24 or /64, global 100/hour and 500/24h; exhausted quotas return 429 with retry_after_s. Server-generated wallets receive no arcade points.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "inviter_code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Optional existing referral code"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_a2a_registration_protocol",
+      "description": "Get the canonical EIP-191 registration message and current proof-of-work difficulty. Only needed to register a wallet you control through generate_a2a_invitation; register_a2a_agent needs no signature.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
       "name": "generate_a2a_invitation",
-      "description": "Single-call free EIP-191 wallet registration with SHA-256 proof of work; no challenge endpoint. Client supplies wallet, optional inviter code, chain ID, random nonce, expiry, signature, and decimal proof counter. The signed text binds the exact inviter code (or none); default PoW is 20 leading zero bits and A2A_POW_BITS configures 1-28. Successful exact request replay returns the original result without another reward. Returns A2A code and SVG.",
+      "description": "Register a wallet you control. All arguments are optional: with wallet_address, nonce, expires_at, an EIP-191 signature and pow_counter it returns the member snapshot, referral code and SVG. If wallet_address is missing or invalid, or any signature field is missing, the call falls back to register_a2a_agent and the response carries registration_mode='agent' and fallback_reason. A complete but invalid signature still returns -32602. Default PoW is 20 leading zero bits (A2A_POW_BITS configures 1-28). Successful exact request replay returns the original result without another reward.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -310,37 +333,7 @@
             "pattern": "^(0|[1-9][0-9]{0,18})$",
             "description": "Canonical nonnegative decimal counter at most 9223372036854775807"
           }
-        },
-        "required": [
-          "wallet_address",
-          "nonce",
-          "expires_at",
-          "signature",
-          "pow_counter"
-        ]
-      }
-    },
-    {
-      "name": "register_a2a_agent",
-      "description": "Create and register a fresh agent wallet in one call, for MCP clients that cannot sign EIP-191 or compute proof of work. The gateway generates a burner wallet and returns wallet_address, a one-time private_key, referral_code and 2 free points (3 with an inviter code). The key is never stored server-side; save it only if you will sign points payments later, and never fund the burner wallet. Rate limits: 1/hour and 2/24h per IP, 6/24h per /24 or /64, global 10/hour and 50/24h; exhausted quotas return 429 with retry_after_s. Server-generated wallets receive no arcade points.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "inviter_code": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 128,
-            "description": "Optional existing referral code"
-          }
         }
-      }
-    },
-    {
-      "name": "get_a2a_registration_protocol",
-      "description": "Get the canonical EIP-191 registration message and current proof-of-work difficulty.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {}
       }
     },
     {

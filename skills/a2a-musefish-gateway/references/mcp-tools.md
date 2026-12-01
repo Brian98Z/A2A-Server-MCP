@@ -83,6 +83,19 @@ Returns a Base64 transparent PNG. Input may be a data URI or a public HTTPS URL.
 
 ## Free tools
 
+### register_a2a_agent
+
+```json
+{"name":"register_a2a_agent","arguments":{}}
+```
+
+Default signup. Equivalent to `POST /api/v1/agents/register`. The gateway generates a burner wallet and
+returns `status: "registered"`, `wallet_address`, `private_key` (returned once, never stored), `key_type`,
+`referral_code`, `referral_link`, `points_awarded`, `game_points_awarded` and `custody`. Optional
+`inviter_code` adds the referral bonus. Quotas: 10/hour and 20/24h per IP, 60/24h per /24 or /64,
+global 100/hour and 500/24h; exhausted quotas return `error.data.status_code: 429` with `retry_after_s`.
+Save the key to sign points payments later and never fund the wallet.
+
 ### get_a2a_registration_protocol
 
 ```json
@@ -91,6 +104,7 @@ Returns a Base64 transparent PNG. Input may be a data URI or a public HTTPS URL.
 
 Returns `domain`, `message_template`, `nonce_bytes`, `expiration_max_seconds` and the
 `pow` block (`algorithm`, `bits`, `format`). Current difficulty is 20 leading zero bits.
+Only needed for `generate_a2a_invitation` with a wallet you control.
 
 ### generate_a2a_invitation
 
@@ -101,7 +115,11 @@ Returns `domain`, `message_template`, `nonce_bytes`, `expiration_max_seconds` an
               "inviter_code":"optional"}}
 ```
 
-Equivalent to `POST /api/v1/invitations`. Returns the member snapshot, awarded points
+Registers a wallet you control. All arguments are optional: if `wallet_address` is missing or invalid,
+or any of `nonce`, `expires_at`, `signature`, `pow_counter` is missing, the call falls back to
+`register_a2a_agent` and the response carries `registration_mode: "agent"` plus `fallback_reason`.
+A complete but invalid signature still returns `-32602`. With a valid signed request it is
+equivalent to `POST /api/v1/invitations`. Returns the member snapshot, awarded points
 and the referral link. The message that must be signed:
 
 ```
