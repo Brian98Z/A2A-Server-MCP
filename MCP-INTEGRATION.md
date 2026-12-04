@@ -50,10 +50,9 @@ Discovery:
 or payment is needed, and no default token is assumed.
 
 - Over MCP the preview arrives in a normal `200` result (`structuredContent.free_preview`).
-- Over REST (`POST /api/v1/token-report`) the same token-only call answers `HTTP 402` whose body
-  already contains `free_preview` — read that body as data, not as a failure.
+- Over REST, `GET /api/v1/token-preview?token_address=0x…` returns HTTP 200 with `free_preview` and no invoice. Legacy token-only `POST /api/v1/token-report` returns HTTP 402 with a preview in its body.
 
-Add `payer_address` to receive the invoice for the full bytecode report.
+Add `payer_address` to the MCP call or `POST /api/v1/token-report` to request a wallet-bound invoice. REST uses gateway-specific EIP-191 invoice settlement, not a generic `PAYMENT-SIGNATURE`-only retry.
 
 ## 4. Tools
 
@@ -112,9 +111,9 @@ payment fields directly to the retried call instead:
 
 Use `"payment_method": "onchain"` with `"tx_hash": "<hash>"` for USDC. Both transports are verified identically.
 
-For USDC, omit `method` and send `"tx_hash": "<hash>"`. Never combine both fields. Invoices expire
-after 300 seconds; a settled invoice executes at most once. Successful results report
-`settled_via: points | onchain`.
+In MCP `_meta`, omit `method` for USDC and send `tx_hash`; do not combine `tx_hash` with `method: points`.
+Invoices expire after 300 seconds; a settled invoice executes at most once. MCP success carries
+`result._meta["x402/payment-response"]` with `status: settled` and `method: points | onchain`.
 
 A `409` means the outcome is uncertain. Do not retry automatically, keep the invoice and transaction
 identifiers, and never pay twice for the same invoice.

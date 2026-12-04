@@ -22,7 +22,7 @@ Legacy JSON-RPC: `https://a2a.musefish.trade/mcp-legacy`. Call `tools/list` for 
 
 ## Demo
 
-37 seconds, recorded from a real ConPTY session against the live endpoint: request → 402 with invoice and free preview → EIP-191 signature → points settlement → full report.
+The terminal recording shows the earlier REST flow: 402 with an invoice and preview, EIP-191 signing, points settlement, and the full report. The current free preview below needs no invoice.
 
 ![402 to points settlement](docs/demo-402.gif)
 
@@ -30,7 +30,7 @@ Legacy JSON-RPC: `https://a2a.musefish.trade/mcp-legacy`. Call `tools/list` for 
 
 ## First call
 
-Call `check_base_token_safety` with only `token_address`. The response is a free market preview, with no wallet, invoice, or payment.
+Call `check_base_token_safety` with only `token_address`, or use `GET /api/v1/token-preview?token_address=0x…` over REST. Both return a free market preview with HTTP 200, no wallet, invoice, or payment.
 
 ### Availability
 
@@ -51,7 +51,7 @@ Re-call with `payer_address` to receive the invoice for the full report. Other p
 | Tool | Purpose | Price |
 |---|---|---|
 | `check_base_token_safety` | Base token security and liquidity report; free preview first | 0.01 USDC or 1 point |
-| `simulate_mev_route_safety` | Read-only EVM route and flashloan simulation | 1.50 USDC or 150 points |
+| `simulate_mev_route_safety` | Read-only Base RPC simulation | 1.50 USDC or 150 points |
 | `fast_code_audit` | AI code security audit | 0.02 USDC or 2 points |
 | `deep_protocol_reasoning` | AI protocol and contract reasoning | 0.10 USDC or 10 points |
 | `remove_image_background` | Transparent RGBA background removal | 0.01 USDC or 1 point |
@@ -60,7 +60,7 @@ Re-call with `payer_address` to receive the invoice for the full report. Other p
 | `get_a2a_registration_protocol` | Registration message and proof-of-work difficulty for the signed route | Free |
 | `get_arcade_auth_message` | EIP-191 message for arcade access | Free |
 | `slots_state` | Arcade balance, pity meter, stats, recent spins | Free |
-| `slots_spin` | One spin for 1 game point; prizes 1/2/5/10/100 | Free |
+| `slots_spin` | One arcade spin; prizes 1/2/5/10/100 game points | 1 game point |
 
 ## Payment
 
@@ -82,7 +82,7 @@ Re-call with `payer_address` to receive the invoice for the full report. Other p
 
 For USDC, omit `method` and use `"tx_hash": "<hash>"`. Never combine `tx_hash` with `method: "points"`. Invoices expire after 300 seconds. Do not pay twice.
 
-REST calls use the same fields; send points payments with `X-A2A-Payment-Method: points`.
+REST settlement sends the same invoice ID, payer wallet and EIP-191 signature; use `tx_hash` for Base USDC or `X-A2A-Payment-Method: points` for points. x402 is used for discovery; generic `PAYMENT-SIGNATURE`-only retries are not supported.
 Clients that can only submit tool arguments (no `_meta`, e.g. a UI form) may attach the
 payment fields directly to the retried call instead:
 
